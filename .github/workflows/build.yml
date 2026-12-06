@@ -1,0 +1,64 @@
+name: Build jar
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Neu repo chi co file builder-mod.zip (chua giai nen) thi tu giai nen.
+      - name: Giai nen zip (neu co)
+        run: |
+          if [ -f builder-mod.zip ] && [ ! -f build.gradle ] && [ ! -f builder-mod/build.gradle ]; then
+            unzip -q builder-mod.zip
+          fi
+
+      # Tim thu muc co build.gradle (goc repo hoac builder-mod/)
+      - name: Tim thu muc project
+        id: proj
+        run: |
+          if [ -f build.gradle ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f builder-mod/build.gradle ]; then
+            echo "dir=builder-mod" >> "$GITHUB_OUTPUT"
+          else
+            echo "Khong tim thay build.gradle"; exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+
+      # Thu toi da 3 lan (tranh loi 429 Too Many Requests tu Maven Central)
+      - name: Build
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          for i in 1 2 3; do
+            if gradle build --no-daemon; then exit 0; fi
+            echo "Build lan $i that bai, thu lai sau 30 giay..."
+            sleep 30
+          done
+          exit 1
+
+      - name: Gom jar (bo file -sources)
+        run: |
+          mkdir -p out
+          find "${{ steps.proj.outputs.dir }}/build/libs" -name '*.jar' ! -name '*-sources.jar' -exec cp {} out/ \;
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builder-jar
+          path: out/*.jar
