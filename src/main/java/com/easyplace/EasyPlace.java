@@ -298,7 +298,7 @@ public class EasyPlace extends Module {
                 };
                 float pitch = look == Direction.UP ? -90f : look == Direction.DOWN ? 90f : 0f;
                 if (producesWantedState(want, support, face, hit, yaw, pitch, stack)) {
-                    ok.add(look.getName());
+                    ok.add(look.name().toLowerCase());
                 }
             }
             if (!ok.isEmpty()) {
@@ -340,7 +340,7 @@ public class EasyPlace extends Module {
     }
 
     /** Tia tu mat toi diem click co that su cham vao dung mat cua block tua khong (khong bi che). */
-    private static boolean rayHitsFace(Vec3d eye, Vec3d hit, BlockPos support, Direction face) {
+    private boolean rayHitsFace(Vec3d eye, Vec3d hit, BlockPos support, Direction face) {
         Vec3d dir = hit.subtract(eye).normalize();
         Vec3d end = hit.add(dir.multiply(0.1));
         BlockHitResult res = mc.world.raycast(new RaycastContext(
@@ -351,8 +351,8 @@ public class EasyPlace extends Module {
     }
 
     /** Hoi chinh game: voi huong nhin nay, block dat ra co dung huong schematic khong? */
-    private static boolean producesWantedState(BlockState want, BlockPos support, Direction face, Vec3d hit,
-                                               float yaw, float pitch, ItemStack stack) {
+    private boolean producesWantedState(BlockState want, BlockPos support, Direction face, Vec3d hit,
+                                       float yaw, float pitch, ItemStack stack) {
         float oldYaw = mc.player.getYaw();
         float oldPitch = mc.player.getPitch();
         mc.player.setYaw(yaw);
