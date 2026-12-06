@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "easyplace-addon",
+  "version": "${version}",
+  "name": "Easy Place Addon",
+  "description": "Meteor addon: tu dat block theo schematic Litematica (Easy Place), chi dat khi dung huong nhin that.",
+  "authors": ["Builder"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["com.easyplace.EasyPlaceAddon"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "meteor-client": "*",
+    "litematica": "*",
+    "malilib": "*"
+  }
+}
